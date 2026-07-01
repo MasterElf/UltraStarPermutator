@@ -1,8 +1,7 @@
 ﻿using Microsoft.Win32;
-using System.Windows.Controls;
-using Microsoft.WindowsAPICodePack.Dialogs;
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
 
 namespace UltraStarPermutator
 {
@@ -49,14 +48,14 @@ namespace UltraStarPermutator
         {
             if (DataContext is ProjectModel projectModel)
             {
-                CommonOpenFileDialog dialog = new CommonOpenFileDialog();
-                dialog.InitialDirectory = projectModel.TagetFolder;
-                dialog.IsFolderPicker = true;
-
-                if (dialog.ShowDialog() == CommonFileDialogResult.Ok)
+                OpenFolderDialog dialog = new OpenFolderDialog
                 {
-                    projectModel.TagetFolder = dialog.FileName;
-                    //MessageBox.Show(You selected: +dialog.FileName);
+                    InitialDirectory = projectModel.TagetFolder ?? string.Empty
+                };
+
+                if (dialog.ShowDialog() == true)
+                {
+                    projectModel.TagetFolder = dialog.FolderName;
                 }
             }
         }

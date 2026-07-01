@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace UltraStarPermutator
 {
-    internal enum NoteType
+    public enum NoteType
     {
         Regular,
         Golden,

@@ -76,7 +76,7 @@ public class PartModel : ObservableObject
         if (FileData != null)
         {
             FileData.Position = 0; // Återställ positionen i MemoryStream
-            using StreamReader reader = new(FileData, Encoding.UTF8);
+            using StreamReader reader = new(FileData, Encoding.UTF8, leaveOpen: true);
             return reader.ReadToEnd();
         }
             
