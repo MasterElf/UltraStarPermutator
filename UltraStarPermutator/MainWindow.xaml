@@ -1,19 +1,42 @@
-﻿<Window x:Class="UltraStarPermutator.MainWindow"
+<Window x:Class="UltraStarPermutator.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:UltraStarPermutator"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
+        Title="UltraStar Permutator"
+        Height="700" Width="1000"
+        MinHeight="450" MinWidth="640"
+        Background="{DynamicResource WindowBackgroundBrush}">
     <DockPanel>
-        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
-            <Button Content="Load..." Click="LoadButton_Click" />
-            <Button Content="Save..." Click="SaveButton_Click" />
-            <Button Content="Execute" Click="ExecuteButton_Click" />
-            <Button Content="Create Mixes" Click="CreateMixesButton_Click" />
-        </StackPanel>
+        <Border DockPanel.Dock="Top"
+                Background="{DynamicResource CardBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="10,8">
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Load..."
+                        Click="LoadButton_Click"
+                        ToolTip="Open an existing UltraStar Permutator project file (*.usp)." />
+                <Button Content="Save..."
+                        Click="SaveButton_Click"
+                        ToolTip="Save the current project (parts, audio tracks, paths and settings) to a *.usp project file." />
+                <Separator Width="1" Margin="4,2,12,2" Background="{DynamicResource BorderBrush}" />
+                <Button Content="Execute"
+                        Click="ExecuteButton_Click"
+                        Style="{DynamicResource PrimaryButton}"
+                        ToolTip="Generate the output files: for every part and every one of its audio tracks, one song variant (.txt, .mp3 and background image) is written to the target folder. If 'Create permutated Duets' is checked, pairwise duet variants between the parts are generated as well." />
+                <Button Content="Create Mixes"
+                        Click="CreateMixesButton_Click"
+                        ToolTip="Combine ALL parts of the project into one duet text file ('&lt;Project name&gt; - Duett.txt') in the target folder, with the voices labeled P1, P2, ... This does not copy any audio or images." />
+            </StackPanel>
+        </Border>
 
-        <local:ProjectControl />
+        <ScrollViewer VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled"
+                      Padding="12">
+            <local:ProjectControl />
+        </ScrollViewer>
     </DockPanel>
 </Window>

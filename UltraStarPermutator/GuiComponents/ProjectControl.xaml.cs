@@ -10,19 +10,6 @@ namespace UltraStarPermutator
     /// </summary>
     public partial class ProjectControl : UserControl
     {
-        public static readonly DependencyProperty SelectedPartProperty =
-        DependencyProperty.Register(
-            name: "SelectedPart",
-            propertyType: typeof(PartModel),
-            ownerType: typeof(ProjectControl),
-            typeMetadata: new FrameworkPropertyMetadata(defaultValue: default));
-
-        public PartModel SelectedPart
-        {
-            get => (PartModel)GetValue(SelectedPartProperty);
-            set => SetValue(SelectedPartProperty, value);
-        }
-
         public ProjectControl()
         {
             InitializeComponent();
@@ -38,9 +25,9 @@ namespace UltraStarPermutator
 
         private void DeletePartButton_Click(object sender, System.Windows.RoutedEventArgs e)
         {
-            if (DataContext is ProjectModel projectModel && SelectedPart != null)
+            if (DataContext is ProjectModel projectModel && sender is FrameworkElement element)
             {
-                projectModel.Parts.Remove(SelectedPart);
+                ModelCollectionHelper.RemoveItem(projectModel.Parts, element.DataContext as PartModel);
             }
         }
 
