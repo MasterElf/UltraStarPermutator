@@ -1,8 +1,7 @@
 ﻿using Microsoft.Win32;
-using System.Windows.Controls;
-using Microsoft.WindowsAPICodePack.Dialogs;
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
 
 namespace UltraStarPermutator
 {
@@ -11,19 +10,6 @@ namespace UltraStarPermutator
     /// </summary>
     public partial class ProjectControl : UserControl
     {
-        public static readonly DependencyProperty SelectedPartProperty =
-        DependencyProperty.Register(
-            name: "SelectedPart",
-            propertyType: typeof(PartModel),
-            ownerType: typeof(ProjectControl),
-            typeMetadata: new FrameworkPropertyMetadata(defaultValue: default));
-
-        public PartModel SelectedPart
-        {
-            get => (PartModel)GetValue(SelectedPartProperty);
-            set => SetValue(SelectedPartProperty, value);
-        }
-
         public ProjectControl()
         {
             InitializeComponent();
@@ -39,9 +25,9 @@ namespace UltraStarPermutator
 
         private void DeletePartButton_Click(object sender, System.Windows.RoutedEventArgs e)
         {
-            if (DataContext is ProjectModel projectModel && SelectedPart != null)
+            if (DataContext is ProjectModel projectModel && sender is FrameworkElement element)
             {
-                projectModel.Parts.Remove(SelectedPart);
+                ModelCollectionHelper.RemoveItem(projectModel.Parts, element.DataContext as PartModel);
             }
         }
 
@@ -49,14 +35,14 @@ namespace UltraStarPermutator
         {
             if (DataContext is ProjectModel projectModel)
             {
-                CommonOpenFileDialog dialog = new CommonOpenFileDialog();
-                dialog.InitialDirectory = projectModel.TagetFolder;
-                dialog.IsFolderPicker = true;
-
-                if (dialog.ShowDialog() == CommonFileDialogResult.Ok)
+                OpenFolderDialog dialog = new OpenFolderDialog
                 {
-                    projectModel.TagetFolder = dialog.FileName;
-                    //MessageBox.Show(You selected: +dialog.FileName);
+                    InitialDirectory = projectModel.TagetFolder ?? string.Empty
+                };
+
+                if (dialog.ShowDialog() == true)
+                {
+                    projectModel.TagetFolder = dialog.FolderName;
                 }
             }
         }

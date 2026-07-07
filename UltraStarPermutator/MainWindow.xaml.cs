@@ -11,7 +11,7 @@ namespace UltraStarPermutator
     {
         ProjectModel? projectModel = new ProjectModel();
 
-        string lastProjectFileName;
+        string lastProjectFileName = string.Empty;
 
         public MainWindow()
         {

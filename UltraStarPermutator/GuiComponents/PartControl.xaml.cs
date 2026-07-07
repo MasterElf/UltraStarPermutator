@@ -22,6 +22,14 @@ namespace UltraStarPermutator
             }
         }
 
+        private void DeleteAudioButton_Click(object sender, System.Windows.RoutedEventArgs e)
+        {
+            if (DataContext is PartModel partModel && sender is System.Windows.FrameworkElement element)
+            {
+                ModelCollectionHelper.RemoveItem(partModel.AudioTracks, element.DataContext as AudioModel);
+            }
+        }
+
         private void FindPartButton_Click(object sender, System.Windows.RoutedEventArgs e)
         {
             if (DataContext is PartModel partModel)

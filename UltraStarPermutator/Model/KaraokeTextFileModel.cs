@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 
 namespace UltraStarPermutator
 {
-    internal enum Tag
+    public enum Tag
     {
         Unknown,
         ARTIST,
@@ -108,7 +108,7 @@ namespace UltraStarPermutator
             bool rowIsTag = false;
 
             tag = Tag.Unknown;
-            content = default;
+            content = string.Empty;
 
             if (!string.IsNullOrEmpty(row))
             {

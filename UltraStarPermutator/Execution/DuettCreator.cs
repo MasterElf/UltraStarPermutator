@@ -51,7 +51,7 @@ namespace UltraStarPermutator
             double lowestGAP = double.MaxValue;
             foreach (var model in models)
             {
-                if (model.Tags.TryGetValue(Tag.GAP, out string gapValue))
+                if (model.Tags.TryGetValue(Tag.GAP, out string? gapValue) && gapValue != null)
                 {
                     gapValue = gapValue.Replace(',', '.'); // Replace comma with dot for parsing
                     if (double.TryParse(gapValue, NumberStyles.Float, CultureInfo.InvariantCulture, out double gap))

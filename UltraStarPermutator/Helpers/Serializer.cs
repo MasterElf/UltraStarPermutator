@@ -42,7 +42,7 @@ namespace UltraStarPermutator
             {
                 xmlSerializer.Serialize(memoryStream, obj);
                 memoryStream.Position = 0;
-                return (T)xmlSerializer.Deserialize(memoryStream);
+                return (T?)xmlSerializer.Deserialize(memoryStream);
             }
         }
     }

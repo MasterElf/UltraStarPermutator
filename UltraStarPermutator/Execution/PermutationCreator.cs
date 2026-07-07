@@ -17,7 +17,7 @@ namespace UltraStarPermutator
                 if (projectModel.CreateDuets)
                 {
                     // Clone source to modelToPermutate
-                    modelToPermutate = Serializer.DeepCopyWithXml(projectModel);
+                    modelToPermutate = Serializer.DeepCopyWithXml(projectModel) ?? projectModel;
 
                     // Create duettes in modelToPermutate
                     CreateDuets(projectModel, modelToPermutate);
@@ -35,7 +35,8 @@ namespace UltraStarPermutator
 
         private static void CreatePartPermutation(PartModel part, ProjectModel? projectModel)
         {
-            if (part != null && part.HaveFileData() && Directory.Exists(projectModel.TagetFolder) &&
+            if (part != null && part.HaveFileData() && projectModel != null &&
+                Directory.Exists(projectModel.TagetFolder) &&
                 !string.IsNullOrEmpty(projectModel.Name)) // Använder HaveFileData
             {
                 string fileContent = part.ReadFileData(); // Använder ReadFileData
@@ -82,6 +83,7 @@ namespace UltraStarPermutator
 
         private static void CreateDuets(ProjectModel? source, ProjectModel? destination)
         {
+            if (source == null || destination == null) return;
             var partModels = source.Parts.ToArray();
 
             for (int i = 0; i < partModels.Length; i++)
@@ -126,7 +128,7 @@ namespace UltraStarPermutator
                         }
 
                         // Add the new PartModel to the destination ProjectModel
-                        destination.Parts.Add(duetPart);
+                        destination?.Parts.Add(duetPart);
                     }
                 }
             }
@@ -150,17 +152,6 @@ namespace UltraStarPermutator
             }
         }
 
-        /// <summary>
-        /// Adds text to an image and saves it to a new file.
-        /// </summary>
-        /// <param name="wantedFileName">The name of the new image file.</param>
-        /// <param name="projectModel">The project model containing target folder information.</param>
-        /// <param name="karaokeTextFileModel">The karaoke text file model for setting tags.</param>
-        /// <param name="sourceFilePath">The source file path of the image.</param>
-        /// <param name="tag">The tag to set in the karaoke text file model.</param>
-        /// <param name="aspectRatio">The aspect ratio to use for cropping the image. Format is width/height.</param>
-        /// <param name="topLeftText">The text to display at the top-left corner of the image.</param>
-        /// <param name="bottomCenterText">The text to display at the bottom-center of the image.</param>
         private static void AddTextAndSaveImage(string? wantedFileName, ProjectModel? projectModel, KaraokeTextFileModel karaokeTextFileModel, string? sourceFilePath, Tag tag, double aspectRatio, string topLeftText, string bottomCenterText)
         {
             if (projectModel != null &&
@@ -174,102 +165,62 @@ namespace UltraStarPermutator
                 {
                     string destinationImageFile = Path.Combine(projectModel.TagetFolder, wantedFileName);
 
-                    using (SKBitmap srcBitmap = SKBitmap.Decode(sourceFilePath))
+                    using SKBitmap? srcBitmap = SKBitmap.Decode(sourceFilePath);
+                    if (srcBitmap == null) return;
+
+                    int newWidth = srcBitmap.Width;
+                    int newHeight = (int)(newWidth / aspectRatio);
+
+                    if (newHeight > srcBitmap.Height)
                     {
-                        // Calculate the dimensions for cropping based on the aspect ratio
-                        int newWidth = srcBitmap.Width;
-                        int newHeight = (int)(newWidth / aspectRatio);
-
-                        if (newHeight > srcBitmap.Height)
-                        {
-                            newHeight = srcBitmap.Height;
-                            newWidth = (int)(newHeight * aspectRatio);
-                        }
-
-                        // Create a new cropped bitmap
-                        SKRectI cropRect = new SKRectI((srcBitmap.Width - newWidth) / 2, (srcBitmap.Height-newHeight)/2, (srcBitmap.Width - newWidth) / 2 + newWidth, (srcBitmap.Height - newHeight) / 2 + newHeight);
-                        SKBitmap croppedBitmap = new SKBitmap(cropRect.Width, cropRect.Height);
-                        srcBitmap.ExtractSubset(croppedBitmap, cropRect);
-
-                        using (SKCanvas canvas = new SKCanvas(croppedBitmap))
-                        {
-                            SKPaint bluePaint = new SKPaint
-                            {
-                                Color = new SKColor(1, 174, 234, 255), // Babyblue
-                                IsAntialias = true,
-                                Style = SKPaintStyle.Fill,
-                                TextAlign = SKTextAlign.Right,
-                                TextSize = 240
-                            };
-
-                            SKPaint redPaint = new SKPaint
-                            {
-                                Color = new SKColor(232, 2, 2, 255), // Red
-                                IsAntialias = true,
-                                Style = SKPaintStyle.Fill,
-                                TextAlign = SKTextAlign.Right,
-                                TextSize = 240
-                            };
-
-                            // Draw outline
-                            SKPaint outlinePaint = new SKPaint
-                            {
-                                Color = SKColors.Black,
-                                IsAntialias = true,
-                                Style = SKPaintStyle.Stroke,
-                                StrokeWidth = 4,
-                                TextAlign = SKTextAlign.Right,
-                                TextSize = 240
-                            };
-
-                            // Draw shadow
-                            SKPaint shadowPaint = new SKPaint
-                            {
-                                Color = new SKColor(0, 0, 0, 128), // Transparent black
-                                IsAntialias = true,
-                                Style = SKPaintStyle.Fill,
-                                TextAlign = SKTextAlign.Right,
-                                TextSize = 240
-                            };
-
-                            // Hämta fontens metrik
-                            SKFontMetrics metrics;
-                            bluePaint.GetFontMetrics(out metrics);
-
-                            // Beräkna textens totala höjd
-                            float textHeight = metrics.Descent - metrics.Ascent;
-
-                            float xPos = croppedBitmap.Width * 0.84f;
-                            float yCenter = croppedBitmap.Height / 2.0f;
-                            float yTopText = croppedBitmap.Height * 0.23f;
-                            float yBottomText = croppedBitmap.Height * 0.52f;
-                            float yShadowOffset = 20;
-                            float xShadowOffset = 10;
-
-                            // Draw top-left text
-                            canvas.DrawText(topLeftText, xPos + xShadowOffset, yTopText + yShadowOffset, shadowPaint);
-                            canvas.DrawText(topLeftText, xPos, yTopText, outlinePaint);
-                            canvas.DrawText(topLeftText, xPos, yTopText, bluePaint);
-
-                            // Draw bottom-center text
-                            //float x = croppedBitmap.Width / 2;
-                            //float y = croppedBitmap.Height - 100;
-
-                            //paint.TextAlign = SKTextAlign.Center;
-                            //outlinePaint.TextAlign = SKTextAlign.Center;
-
-                            canvas.DrawText(bottomCenterText, xPos + xShadowOffset, yBottomText + yShadowOffset, shadowPaint);
-                            canvas.DrawText(bottomCenterText, xPos, yBottomText, outlinePaint);
-                            canvas.DrawText(bottomCenterText, xPos, yBottomText, redPaint);
-                        }
-
-                        using (SKFileWStream outStream = new SKFileWStream(destinationImageFile))
-                        {
-                            SKPixmap.Encode(outStream, croppedBitmap, SKEncodedImageFormat.Png, 100);
-                        }
+                        newHeight = srcBitmap.Height;
+                        newWidth = (int)(newHeight * aspectRatio);
                     }
+
+                    SKRectI cropRect = new SKRectI(
+                        (srcBitmap.Width - newWidth) / 2,
+                        (srcBitmap.Height - newHeight) / 2,
+                        (srcBitmap.Width - newWidth) / 2 + newWidth,
+                        (srcBitmap.Height - newHeight) / 2 + newHeight);
+
+                    using SKBitmap croppedBitmap = new SKBitmap(cropRect.Width, cropRect.Height);
+                    srcBitmap.ExtractSubset(croppedBitmap, cropRect);
+
+                    using SKFont font = new SKFont(SKTypeface.Default, 240);
+                    using SKPaint bluePaint = new SKPaint { Color = new SKColor(1, 174, 234, 255), IsAntialias = true, Style = SKPaintStyle.Fill };
+                    using SKPaint redPaint = new SKPaint { Color = new SKColor(232, 2, 2, 255), IsAntialias = true, Style = SKPaintStyle.Fill };
+                    using SKPaint outlinePaint = new SKPaint { Color = SKColors.Black, IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = 4 };
+                    using SKPaint shadowPaint = new SKPaint { Color = new SKColor(0, 0, 0, 128), IsAntialias = true, Style = SKPaintStyle.Fill };
+
+                    float xPos = croppedBitmap.Width * 0.84f;
+                    float yTopText = croppedBitmap.Height * 0.23f;
+                    float yBottomText = croppedBitmap.Height * 0.52f;
+                    float yShadowOffset = 20;
+                    float xShadowOffset = 10;
+
+                    // Right-align by subtracting measured text width from xPos
+                    float topX = xPos - font.MeasureText(topLeftText);
+                    float bottomX = xPos - font.MeasureText(bottomCenterText);
+
+                    using (SKCanvas canvas = new SKCanvas(croppedBitmap))
+                    {
+                        DrawTextWithEffects(canvas, topLeftText, topX, yTopText, xShadowOffset, yShadowOffset, font, bluePaint, outlinePaint, shadowPaint);
+                        DrawTextWithEffects(canvas, bottomCenterText, bottomX, yBottomText, xShadowOffset, yShadowOffset, font, redPaint, outlinePaint, shadowPaint);
+                    }
+
+                    using SKData encodedData = croppedBitmap.Encode(SKEncodedImageFormat.Png, 100);
+                    File.WriteAllBytes(destinationImageFile, encodedData.ToArray());
                 }
             }
+        }
+
+        private static void DrawTextWithEffects(SKCanvas canvas, string text, float x, float y, float shadowX, float shadowY, SKFont font, SKPaint fillPaint, SKPaint outlinePaint, SKPaint shadowPaint)
+        {
+            using SKTextBlob? blob = SKTextBlob.Create(text, font);
+            if (blob == null) return;
+            canvas.DrawText(blob, x + shadowX, y + shadowY, shadowPaint);
+            canvas.DrawText(blob, x, y, outlinePaint);
+            canvas.DrawText(blob, x, y, fillPaint);
         }
     }
 }
