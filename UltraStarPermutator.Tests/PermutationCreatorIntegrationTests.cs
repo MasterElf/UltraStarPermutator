@@ -77,14 +77,16 @@ public class PermutationCreatorIntegrationTests : IDisposable
 
         string expectedBase = "MyProject - Soprano - Track1";
         Assert.True(File.Exists(Path.Combine(_outputDir, expectedBase + ".txt")), ".txt missing");
-        Assert.True(File.Exists(Path.Combine(_outputDir, expectedBase + ".mp3")), ".mp3 missing");
-        Assert.True(File.Exists(Path.Combine(_outputDir, expectedBase + ".png")), ".png missing");
+        // The audio file keeps its own source basename instead of being renamed.
+        Assert.True(File.Exists(Path.Combine(_outputDir, "audio.mp3")), "audio.mp3 missing");
+        // The background is named after the part, independent of the audio track.
+        Assert.True(File.Exists(Path.Combine(_outputDir, "MyProject - Soprano.png")), ".png missing");
         Assert.True(File.Exists(Path.Combine(_outputDir, "cover.png")), "cover missing");
 
         string resultTxt = File.ReadAllText(Path.Combine(_outputDir, expectedBase + ".txt"));
         Assert.Contains("#TITLE:MyProject - Soprano - Track1", resultTxt);
-        Assert.Contains("#MP3:MyProject - Soprano - Track1.mp3", resultTxt);
-        Assert.Contains("#BACKGROUND:MyProject - Soprano - Track1.png", resultTxt);
+        Assert.Contains("#MP3:audio.mp3", resultTxt);
+        Assert.Contains("#BACKGROUND:MyProject - Soprano.png", resultTxt);
         Assert.Contains("#COVER:cover.png", resultTxt);
     }
 }

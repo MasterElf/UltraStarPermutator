@@ -4,9 +4,9 @@ namespace UltraStarPermutator.Tests;
 
 public class DuettCreatorTests
 {
-    private static KaraokeTextFileModel MakeModel(string gap, string notes)
+    private static KaraokeTextFileModel MakeModel(string gap, string notes, string bpm = "400")
     {
-        string content = $"#TITLE:T\n#GAP:{gap}\n{notes}\nE\n";
+        string content = $"#TITLE:T\n#BPM:{bpm}\n#GAP:{gap}\n{notes}\nE\n";
         return new KaraokeTextFileModel(content, false);
     }
 
@@ -61,12 +61,16 @@ public class DuettCreatorTests
     }
 
     [Fact]
-    public void AdjustsTimeValuesRelativeToLowestGap()
+    public void ConvertsTimeValuesUsingGapAndBpmInsteadOfRawMillisecondDifference()
     {
-        // P1 gap=2000, P2 gap=1000, lowestGAP=1000
-        // Formula: adjustedTime = originalTime - (lowestGAP - thisGAP)
-        // P1: 0 - (1000 - 2000) = 0 - (-1000) = 1000
-        // P2: 0 - (1000 - 1000) = 0
+        // P1 gap=2000, P2 gap=1000, both BPM 400 -> target gap = 1000 (lowest).
+        // One beat at BPM 400 is 15000/400 = 37.5 ms.
+        // P1 beat 0: absolute time = 2000 ms -> target beat = round((2000-1000)/37.5) = round(26.667) = 27.
+        // P2 beat 0 is already on the target grid and stays at 0.
+        //
+        // The old (buggy) implementation directly subtracted the millisecond GAP difference
+        // (1000) from the beat position, which is what this test used to assert. That formula
+        // is exactly the regression being fixed; see claude_fix_ultrastar_duet_gap_sync.md.
         var m1 = MakeModel("2000", ": 0 5 1 A");
         var m2 = MakeModel("1000", ": 0 5 1 B");
         var result = DuettCreator.CreateDuett(
@@ -74,7 +78,11 @@ public class DuettCreatorTests
             new List<string> { "P1", "P2" });
 
         string body = result.GetText();
-        Assert.Contains(": 1000 5 1 A", body);
+        Assert.Contains(": 27 5 1 A", body);
         Assert.Contains(": 0 5 1 B", body);
+
+        // The old buggy formula would have produced "1000 5 1 A" here (2000-1000 raw ms
+        // subtracted straight from the beat position).
+        Assert.DoesNotContain(": 1000 5 1 A", body);
     }
 }

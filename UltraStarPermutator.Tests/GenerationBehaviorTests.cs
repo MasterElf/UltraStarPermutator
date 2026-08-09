@@ -44,8 +44,11 @@ public class GenerationBehaviorTests : IDisposable
 
     private string CreateDummyMp3(string fileName)
     {
+        // Content is derived from the filename so distinct audio tracks in a test are
+        // never accidentally byte-identical, which would legitimately deduplicate them.
         string path = Path.Combine(_sourceDir, fileName);
-        File.WriteAllBytes(path, new byte[128]);
+        byte[] content = System.Text.Encoding.UTF8.GetBytes("mp3:" + fileName);
+        File.WriteAllBytes(path, content);
         return path;
     }
 
@@ -87,16 +90,22 @@ public class GenerationBehaviorTests : IDisposable
 
         PermutationCreator.Create(project);
 
+        // The audio media file keeps its own source basename rather than being renamed to the
+        // song variant name, and the generated background is shared by the part (audio-independent).
+        string backgroundFile = "MyProject - Soprano.png";
+        Assert.True(File.Exists(Path.Combine(_outputDir, backgroundFile)), backgroundFile + " missing");
+
         foreach (string audioName in new[] { "Full mix", "Instrumental" })
         {
             string baseName = $"MyProject - Soprano - {audioName}";
+            string audioFile = $"Soprano_{audioName}.mp3";
             Assert.True(File.Exists(Path.Combine(_outputDir, baseName + ".txt")), baseName + ".txt missing");
-            Assert.True(File.Exists(Path.Combine(_outputDir, baseName + ".mp3")), baseName + ".mp3 missing");
-            Assert.True(File.Exists(Path.Combine(_outputDir, baseName + ".png")), baseName + ".png missing");
+            Assert.True(File.Exists(Path.Combine(_outputDir, audioFile)), audioFile + " missing");
 
             string text = File.ReadAllText(Path.Combine(_outputDir, baseName + ".txt"));
             Assert.Contains($"#TITLE:{baseName}", text);
-            Assert.Contains($"#MP3:{baseName}.mp3", text);
+            Assert.Contains($"#MP3:{audioFile}", text);
+            Assert.Contains($"#BACKGROUND:{backgroundFile}", text);
         }
 
         // Same lyrics in both variants

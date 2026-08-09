@@ -48,6 +48,58 @@ namespace UltraStarPermutator
 
         private bool createDuets;
 
+        // Project-level UltraStar metadata overrides. Each is written to the corresponding
+        // tag (#ARTIST, #LANGUAGE, #YEAR, #GENRE, #CREATOR, #EDITION) of every generated
+        // song when non-empty; see ProjectMetadataApplier. #TITLE is not covered here.
+
+        private string? artist;
+
+        public string? Artist
+        {
+            get => artist;
+            set => SetProperty(ref artist, value);
+        }
+
+        private string? language;
+
+        public string? Language
+        {
+            get => language;
+            set => SetProperty(ref language, value);
+        }
+
+        private string? year;
+
+        public string? Year
+        {
+            get => year;
+            set => SetProperty(ref year, value);
+        }
+
+        private string? genre;
+
+        public string? Genre
+        {
+            get => genre;
+            set => SetProperty(ref genre, value);
+        }
+
+        private string? creator;
+
+        public string? Creator
+        {
+            get => creator;
+            set => SetProperty(ref creator, value);
+        }
+
+        private string? edition;
+
+        public string? Edition
+        {
+            get => edition;
+            set => SetProperty(ref edition, value);
+        }
+
         [XmlIgnore]
         public ObservableCollection<PartModel> Parts { get; private set; } = new ObservableCollection<PartModel>();
 

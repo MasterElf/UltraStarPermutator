@@ -29,6 +29,7 @@
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
             <!-- Project paths -->
@@ -69,13 +70,57 @@
                         ToolTip="Browse for the cover image." />
             </Grid>
 
-            <CheckBox Grid.Row="1"
+            <!-- Song metadata -->
+            <GroupBox Grid.Row="1" Header="Song metadata" Margin="0,4,0,4">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Artist:" Style="{DynamicResource FieldLabel}" />
+                    <TextBox Grid.Row="0" Grid.Column="1" Margin="0,0,12,6"
+                             Text="{Binding Artist, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="Written as #ARTIST in every generated UltraStar file. Leave empty to keep each source file's own #ARTIST tag." />
+                    <TextBlock Grid.Row="0" Grid.Column="2" Text="Language:" Style="{DynamicResource FieldLabel}" />
+                    <TextBox Grid.Row="0" Grid.Column="3" Margin="0,0,0,6"
+                             Text="{Binding Language, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="Written as #LANGUAGE in every generated UltraStar file. Leave empty to keep each source file's own #LANGUAGE tag." />
+
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Year:" Style="{DynamicResource FieldLabel}" />
+                    <TextBox Grid.Row="1" Grid.Column="1" Margin="0,0,12,6"
+                             Text="{Binding Year, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="Written as #YEAR in every generated UltraStar file. Leave empty to keep each source file's own #YEAR tag." />
+                    <TextBlock Grid.Row="1" Grid.Column="2" Text="Genre:" Style="{DynamicResource FieldLabel}" />
+                    <TextBox Grid.Row="1" Grid.Column="3" Margin="0,0,0,6"
+                             Text="{Binding Genre, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="Written as #GENRE in every generated UltraStar file. Leave empty to keep each source file's own #GENRE tag." />
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Creator:" Style="{DynamicResource FieldLabel}" />
+                    <TextBox Grid.Row="2" Grid.Column="1" Margin="0,0,12,0"
+                             Text="{Binding Creator, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="Written as #CREATOR in every generated UltraStar file. Leave empty to keep each source file's own #CREATOR tag." />
+                    <TextBlock Grid.Row="2" Grid.Column="2" Text="Edition:" Style="{DynamicResource FieldLabel}" />
+                    <TextBox Grid.Row="2" Grid.Column="3"
+                             Text="{Binding Edition, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="Written as #EDITION in every generated UltraStar file. Leave empty to keep each source file's own #EDITION tag." />
+                </Grid>
+            </GroupBox>
+
+            <CheckBox Grid.Row="2"
                       Content="Create permutated Duets"
                       IsChecked="{Binding CreateDuets}"
                       ToolTip="When Execute runs, pairwise duets between all parts are also created before the output variants are written. Each duet combines the lyrics of two parts (voices P1/P2) and uses the audio tracks of the first part in the pair." />
 
             <!-- Parts -->
-            <ItemsControl Grid.Row="2"
+            <ItemsControl Grid.Row="3"
                           Margin="0,4,0,0"
                           ItemsSource="{Binding Parts}"
                           local:ListReorderBehavior.IsReorderTarget="True">
@@ -105,7 +150,7 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
 
-            <Button Grid.Row="3"
+            <Button Grid.Row="4"
                     Content="Add part"
                     HorizontalAlignment="Left"
                     Click="AddPartButton_Click"
